@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Kurti Design & Customization Studio</title>
-<meta name="claude:search" content="A 3D fashion studio for designing Indian kurtis. Pick fabric and colours, place butta motifs and uploaded images inside zari frames on the front, back and sleeves, manage layers, and export a PNG. Resembles a 3D product configurator.">
+<meta name="theme-color" content="#8c1c3c"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -68,17 +68,18 @@ label.s{display:grid;grid-template-columns:62px 1fr 38px;gap:6px;align-items:cen
 <div id="pimg"><div class="row">Frame <select data-k="frame"></select> Border <input type="color" data-k="bc"></div>
 <label class="s">Thickness<input type="range" data-k="bw" min="0" max="40" step="1"><b></b></label></div></div>
 </aside></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/examples/js/controls/OrbitControls.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
 <script>
+if(typeof THREE==="undefined"){document.getElementById("hint").textContent="3D engine load nathi thayu. Page reload karo.";throw new Error("THREE missing")}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const ZN={front:'Front',back:'Back',lsleeve:'Left Sleeve',rsleeve:'Right Sleeve'};
 const ZS={front:[640,1280],back:[640,1280],lsleeve:[512,512],rsleeve:[512,512]};
 const SWC=['#7b1e3a','#d6246e','#c2185b','#f4801f','#e3a600','#0f7b4f','#00667a','#1f3a93','#7d5ba6','#f3ead7','#2b2b3a'];
-const FAB={chanderi:{n:'Chanderi Silk',r:.5,m:.08,sh:.6,t:'plain',st:4,a:.1,b:.35,d:'Light, sheer lustre with a fine plain weave.'},
-cotton:{n:'Cotton',r:.92,m:0,sh:.15,t:'plain',st:6,a:.16,b:.9,d:'Matte, breathable, visibly coarse weave.'},
-banarasi:{n:'Banarasi Silk',r:.32,m:.38,sh:.9,t:'twill',st:4,a:.18,b:.5,d:'Rich brocade twill with a metallic glow.'},
-velvet:{n:'Velvet',r:.96,m:0,sh:1,t:'pile',st:4,a:.3,b:.25,d:'Deep pile with a soft sheen at grazing angles.'}};
+const FAB={chanderi:{n:'Chanderi Silk',r:.5,m:.08,sh:.6,t:'plain',st:4,a:.08,b:.12,d:'Light, sheer lustre with a fine plain weave.'},
+cotton:{n:'Cotton',r:.92,m:0,sh:.15,t:'plain',st:6,a:.12,b:.2,d:'Matte, breathable, visibly coarse weave.'},
+banarasi:{n:'Banarasi Silk',r:.32,m:.38,sh:.9,t:'twill',st:4,a:.12,b:.15,d:'Rich brocade twill with a metallic glow.'},
+velvet:{n:'Velvet',r:.96,m:0,sh:1,t:'pile',st:4,a:.2,b:.1,d:'Deep pile with a soft sheen at grazing angles.'}};
 const dot=(g,x,y,r,c)=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=c;g.fill()};
 const pais=g=>{g.moveTo(0,-.9);g.bezierCurveTo(.8,-.5,.7,.5,0,.85);g.bezierCurveTo(-.5,.95,-.8,.3,-.25,0);g.bezierCurveTo(.1,-.25,.2,-.55,0,-.9);g.closePath()};
 const petal=(g,w,l)=>{g.moveTo(0,0);g.quadraticCurveTo(w,-l*.5,0,-l);g.quadraticCurveTo(-w,-l*.5,0,0)};
@@ -99,7 +100,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function commit(){hist.push(JSON.stringify(S));if(hist.length>80)hist.shift();fut=[]}
 function load(j){S=JSON.parse(j);sync()}
 /* ---------- fabric / painting ---------- */
-function weave(){const f=S.fabric;if(weaveC[f])return weaveC[f];const F=FAB[f],n=32*F.st/4*(F.st>4?1:1),c=document.createElement('canvas');c.width=c.height=F.t==='pile'?64:48;const g=c.getContext('2d'),w=c.width;g.fillStyle='#fff';g.fillRect(0,0,w,w);const st=F.st*(f==='cotton'?1.5:1);
+function weave(){const f=S.fabric;if(weaveC[f])return weaveC[f];const F=FAB[f],n=32*F.st/4*(F.st>4?1:1),c=document.createElement('canvas');c.width=c.height=F.t==='pile'?64:72;const g=c.getContext('2d'),w=c.width;g.fillStyle='#fff';g.fillRect(0,0,w,w);const st=F.st*(f==='cotton'?1.5:1)*1.5;
 if(F.t==='plain')for(let y=0;y<w;y+=st)for(let x=0;x<w;x+=st){g.fillStyle=`rgba(0,0,0,${((x+y)/st)%2?F.a*.5:F.a*.15})`;g.fillRect(x,y,st,st);g.fillStyle=`rgba(0,0,0,${F.a*.7})`;g.fillRect(x,y,st,1);g.fillRect(x,y,1,st)}
 else if(F.t==='twill'){g.strokeStyle=`rgba(0,0,0,${F.a})`;g.lineWidth=1.5;for(let i=-w;i<w*2;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i+w,w);g.stroke()}}
 else for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*F.a})`;g.fillRect(Math.random()*w,Math.random()*w,2,2)}
@@ -151,9 +152,9 @@ for(let j=0;j<nv;j++)for(let i=0;i<nu;i++){const a=j*(nu+1)+i,c=a+nu+1;I.push(a,
 const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
 const meshes=[];
 for(const z in ZN){const c=document.createElement('canvas');[c.width,c.height]=ZS[z];cv[z]=c;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;tex[z]=t;
-const m=new THREE.MeshPhysicalMaterial({map:t,bumpMap:t,bumpScale:.6,side:THREE.DoubleSide});mat[z]=m;
+const m=new THREE.MeshPhysicalMaterial({map:t,bumpMap:t,bumpScale:.2,side:THREE.DoubleSide});mat[z]=m;
 const g=z==='front'?panel(1):z==='back'?panel(-1):new THREE.CylinderGeometry(.085,.07,.42,32,8,true);const o=new THREE.Mesh(g,m);o.castShadow=true;o.userData.zone=z;
-if(z.endsWith('sleeve')){const sg=z==='lsleeve'?1:-1,a=.62;o.rotation.z=sg*a;o.position.set(sg*(.19+Math.sin(a)*.21),1.43-Math.cos(a)*.21,0)}
+if(z.endsWith('sleeve')){const sg=z==='lsleeve'?1:-1,a=.7;o.rotation.z=sg*a;o.position.set(sg*(.175+Math.sin(a)*.21),1.4-Math.cos(a)*.21,0)}
 scene.add(o);meshes.push(o)}
 const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.012,12,64),new THREE.MeshStandardMaterial({roughness:.4,metalness:.4}));ring.rotation.x=Math.PI/2;ring.scale.set(.1,.1*RZ,1);ring.position.y=Y0+LEN;ring.castShadow=true;scene.add(ring);
 function applyMat(){const F=FAB[S.fabric];for(const z in mat){const m=mat[z];m.roughness=F.r;m.metalness=F.m;m.sheen=new THREE.Color(1,1,1).multiplyScalar(F.sh*.6);m.bumpScale=F.b;m.needsUpdate=true}ring.material.color.set(S.trim)}
@@ -236,6 +237,8 @@ $('#reset').onclick=()=>{S=DS();commit();sync()};
 $('#exp').onclick=async()=>{const w=stage.clientWidth,h=stage.clientHeight,k=Math.min(3,4096/Math.max(w,h));rend.setPixelRatio(k);rend.setSize(w,h);rend.render(scene,cam);
 const o=document.createElement('canvas');o.width=rend.domElement.width;o.height=rend.domElement.height;const g=o.getContext('2d'),r=g.createRadialGradient(o.width/2,o.height*.35,0,o.width/2,o.height*.35,o.height*.9);r.addColorStop(0,'#f3efe9');r.addColorStop(1,'#cfc8bf');g.fillStyle=r;g.fillRect(0,0,o.width,o.height);g.drawImage(rend.domElement,0,0);
 rend.setPixelRatio(Math.min(devicePixelRatio,2));rend.setSize(w,h);
-o.toBlob(async b=>{try{const dl=await claude.use('downloads');if(!dl)return toast('Download unavailable in this view');await dl.save({filename:'my-kurti.png',data:b});toast('Snapshot saved')}catch(e){toast(e&&e.code==='declined'?'Save cancelled':'Could not save snapshot')}},'image/png')};
+o.toBlob(async b=>{let dl=null;try{dl=window.claude?await claude.use('downloads'):null}catch(e){}
+try{if(dl){await dl.save({filename:'my-kurti.png',data:b})}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-kurti.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}toast('Snapshot saved')}catch(e){toast('Could not save snapshot')}},'image/png')};
 commit();sync();go('front');
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
